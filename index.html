@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic-Tac-Toe engine</title>
+    <style>
+        body {
+            background-color: rgb(50, 180, 255);
+        }
+
+        #table {
+            display: flex;
+        }
+
+        .btn {
+            color: white;
+            width: 100px;
+            height: 100px;
+            border: 4px solid white;
+            font-size: 40px;
+            text-align: center;
+            background-color: black;
+        }
+
+        #ana-b {
+            width: 316px;
+            height: 40px;
+            background-color: red;
+            transition: 0.3s;
+            border: 4px solid white;
+            border-bottom: 0px;
+        }
+
+        #ana-s {
+            width: 10%;
+            height: 100%;
+            background-color: blue;
+            transition: 0.3s;
+        }
+    </style>
+</head>
+
+<body>
+<div id="ana-b">
+    <div id="ana-s"></div>
+</div>
+<div id="table"></div>
+<script>
+    var p = [null, null, null, null, null, null, null, null, null, 1];
+    function c(i) {
+        if (canMove(p, i)) {
+            p = thenMove(p, i);
+            change();
+        }
+        else {
+            alert("Can not choose");
+        }
+    }
+    function getPosition() {
+        return p;
+    }
+    function canMove(position, number) {
+        return position[number] == null && win(position) == null;
+    }
+    function thenMove(position, numebr) {
+        position[numebr] = position[9];
+        position[9] = 1 - position[9];
+        return position;
+    }
+    function win(position) {
+        var wins = [
+            [0, 1, 2],
+            [3, 4, 5],
+            [6, 7, 8],
+            [0, 3, 6],
+            [1, 4, 7],
+            [2, 5, 8],
+            [0, 4, 8],
+            [2, 4, 6]
+        ];
+        for (var i = 0; i < wins.length; i++) {
+            if (position[wins[i][0]] == position[wins[i][1]] && position[wins[i][1]] == position[wins[i][2]] && position[wins[i][2]] != null) {
+                return position[wins[i][0]];
+            }
+        }
+        for (var i = 0; i < 9; i++) {
+            if (position[i] == null) {
+                return null;
+            }
+        }
+        return 0.5;
+    }
+    function analysis(position) {
+        return _a_(position, 9);
+    }
+    function _a_(p, n) {
+        var w = win(p);
+        if (w != null) {
+            return w;
+        }
+        if (n == 0) {
+            return "?";
+        }
+        else {
+            var best = "?";
+            for (var i = 0; i < 9; i++) {
+                if (canMove(p, i)) {
+                    var copyP = copy(p);
+                    copyP = thenMove(copyP, i);
+                    var ana = _a_(copyP, n - 1);
+                    if (best == "?") {
+                        best = ana;
+                    }
+                    else if ((ana > best && p[9] == 1) || (ana < best && p[9] == 0)) {
+                        best = ana;
+                    }
+                }
+            }
+            return best;
+        }
+    }
+    function copy(position) {
+        var copyP = [];
+        for (var j = 0; j < 10; j++) {
+            copyP[j] = position[j];
+        }
+        return copyP;
+    }
+    var text = "";
+    for (var x = 0; x < 3; x++) {
+        text += "<div>";
+        for (var y = 0; y < 3; y++) {
+            text += "<div onclick='c(" + (y * 3 + x) + ")' class='btn' id='btn" + (y * 3 + x) + "'></div>";
+        }
+        text += "</div>";
+    }
+    document.getElementById("table").innerHTML = text;
+    change();
+    function change() {
+        var p = getPosition();
+        for (var x = 0; x < 9; x++) {
+            var t = p[x];
+            var c = "";
+            var color = "gray";
+            if (t == 1) {
+                color = "blue";
+                c = "X";
+            }
+            else if (t == 0) {
+                color = "red";
+                c = "O";
+            }
+            var s = "<span style='color:" + color + ";'>" + c + "</div>";
+            document.getElementById("btn" + x).innerHTML = s;
+        }
+        document.getElementById("ana-s").style.width = (analysis(p) * 100 + "%");
+    }
+</script>
+</body>
+
+</html>
